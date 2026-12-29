@@ -92,12 +92,12 @@ function inspect(p, command, extra = {}) {
     ...extra,
   });
 }
-function align(p) {
+function align(p, selected) {
   const changes = [];
   const actions = p.actions.map((a) => ({
     ...a,
     frames: a.frames.map((f) => {
-      if (!P.candidate(f)) return f;
+      if (!P.candidate(f) || (selected && !selected.has(f))) return f;
       const next = P.snap(f);
       changes.push({
         action: a.name,
@@ -193,6 +193,13 @@ function human(r) {
   if (r.error) return 'SpriteProof [' + r.error.code + '] ' + r.error.message;
   const s = r.summary || {};
   const lines = ['SpriteProof ' + r.version + ' · ' + r.command + ' · ' + r.status.toUpperCase()];
+  if (r.previewOnly) {
+    lines.push('PREVIEW ONLY · ' + r.plannedFrames + ' proposed change(s). Source unchanged.');
+    if (r.route) lines.push('Route: ' + r.route);
+    if (r.scope) lines.push('Selection: ' + JSON.stringify(r.scope));
+    if (r.voting) lines.push('Model checks: ' + JSON.stringify(r.voting));
+  }
+  if (r.command === 'apply' && !r.changedFrames) lines.push('Empty selection. Nothing written.');
   if (s.frames !== undefined)
     lines.push(s.actions + ' actions / ' + s.frames + ' frames / ' + s.autoFixable + ' auto-fixable');
   if (s.errors !== undefined) lines.push(s.errors + ' errors / ' + s.warnings + ' warnings');

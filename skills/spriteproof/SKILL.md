@@ -13,6 +13,10 @@ Use Node.js 20+ and the bundled CLI. Resolve `scripts/spriteproof.cjs` relative 
 - Parse stdout even on nonzero exit. Code 0 passes, 1 means findings or review, 2 means a usage, file or tool error. Report action, frame ID, issue code, signed gap in px and eligibility. Positive gaps float above the baseline.
 - New PNGs have unknown contact. Look for trusted project annotations or a user-provided config. Without them, report which frames need ground/air decisions and offer `inspect SOURCE --out review.spriteproof.json` for the editor. Do not infer contact from the lowest pixel alone.
 
+## Optional selective alignment
+
+For an authorized subset, preview offline with `sp plan SOURCE --strategy local --request TEXT --out plan.json --json`. With an explicitly configured model, use `--strategy small` for a single named clip and a direction, or `--strategy hybrid --consensus` for complex conditions. Hybrid can send request, action names and counts to `SPRITEPROOF_BASE_URL`. Small sends the normalized request with the matched name masked. Both can misunderstand requests. For read-only work use inspect. Check `route` and `voting.calls`. Set `SPRITEPROOF_MODEL` to the intended model. Do not guess a gateway. Check the exact proposed frames and exclusions against the request. A preview can exit 1 because the source still has offsets. Stop on disagreement, unclear scope or missing annotations. For an approved matching plan use `sp apply SOURCE --plan plan.json --out fixed.spriteproof.json --json` offline. Repeat any grid or config options. Verify the saved output. For full alignment there is no need to call a model.
+
 ## When requested
 
 - For approved fixes run `sp align SOURCE --ground --out fixed.spriteproof.json --json` and inspect the result. Use fresh paths. Only frames with `canAutoFix` qualify. Preserve manual anchors, airborne motion, uncertain contacts and empty slots.

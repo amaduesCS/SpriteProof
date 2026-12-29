@@ -1,12 +1,28 @@
-# SpriteProof 0.2.0
+# SpriteProof 0.3.0-rc.3
 
-[简体中文](README.md) · [Open the editor](index.html) · [Godot 4 project](godot/project.godot) · [Source sprites](examples/)
+[简体中文](README.md) · [Download the AI preview ZIP](https://github.com/amaduesCS/SpriteProof/releases/download/v0.3.0-rc.3/SpriteProof-0.3.0-rc.3.zip) · [Release notes](https://github.com/amaduesCS/SpriteProof/releases/tag/v0.3.0-rc.3) · [Godot 4 project](godot/project.godot) · [Source sprites](examples/)
 
 Check whether a side-view character's feet leave the ground when Idle switches to Walk. Adjust anchors against a fixed ground line, replace the art and verify the result in Godot 4.
 
+**Unzip the download and open [index.html](index.html)** to compare the original and corrected fox animations offline. AI-assisted selection is available through the CLI below with a configured model.
+
 ![The SpriteProof editor measuring a 12 px gap before adjustment and 0 px after](docs/editor-en.png)
 
-## v0.2.0 · Command line
+## Local model harness · release candidate
+
+Preview a subset with `plan`, check each proposed change, then save a separate file with `apply`. Try an offline plan with Node.js 20+.
+
+```sh
+node bin/spriteproof plan @demo --strategy local --request 'Fix Walk floating gaps over 3 px' --json
+```
+
+- `local` uses bounded rules only. The default `hybrid` can fall back to a configured model for conditions. `model` keeps the original strict model path.
+- `small` allows a weak model to pick a direction for a single explicitly named clip when the rules cannot resolve a request. Other unsupported cases go to review. The model can mistake motion for error direction or propose unwanted changes. For read-only work use `inspect`.
+- On 120 newly written requests, Qwen3 1.7B in `small` mode achieved 70.0% exact selections over three rounds versus 39.2% with local rules alone. Qwen4 35B did best with `hybrid` at 109/120 in one round. These are annotated tests with controlled pixel variations. They do not measure visual understanding.
+
+See [transfer results and reproduction](docs/generalization.md#english), [setup and examples](docs/harness.md#english), [earlier results](docs/harness-results.md) and [test instructions](bench/general/transfer.cjs). Only the optional planner uses a loopback model endpoint, which may forward request text and action metadata. No images are sent. For all eligible frames use offline `align --ground`.
+
+## Command line
 
 [Frame-by-frame results](docs/inspect-demo.md) · [JSON report](docs/inspect-demo.json) · [Contact annotations](examples/ember.json) · [Agent Skill](skills/spriteproof/SKILL.md)
 
@@ -25,7 +41,7 @@ The second command intentionally exits **1**. Seven frames float 12 px above gro
 To install the CLI locally in another directory, start in an empty folder and substitute the actual archive path below. The npm package contains the CLI, Skill, examples and engine templates. Use the source ZIP for the full offline editor and tests.
 
 ```sh
-npm install --offline --no-save --ignore-scripts /path/to/spriteproof-0.2.0.tgz
+npm install --offline --no-save --ignore-scripts /path/to/spriteproof-0.3.0-rc.3.tgz
 ./node_modules/.bin/spriteproof --help
 ```
 
@@ -54,7 +70,7 @@ With `--json`, stdout contains one `SpriteProofReport/1` object even for argumen
 ```json
 {
   "format": "SpriteProofReport/1",
-  "version": "0.2.0",
+  "version": "0.3.0-rc.3",
   "command": "inspect",
   "status": "fail",
   "exitCode": 1,
@@ -85,7 +101,7 @@ fi
 node "$dest/scripts/spriteproof.cjs" --version
 ```
 
-In a new session that discovers the skill, try “Use $spriteproof to inspect ./sprites. Report each issue, align only confirmed contacts, save a new project and verify the export.” The launcher locates the CLI through the link and resolves sprite paths from the caller's directory. Update the link if the package moves. v0.2.0 covers the CLI, local Skill, generic atlases and Godot 4 reference viewer. MCP and dedicated Phaser, Cocos and Unity adapters are outside this release.
+In a new session that discovers the skill, try “Use $spriteproof to inspect ./sprites. Report each issue, align only confirmed contacts, save a new project and verify the export.” The launcher locates the CLI through the link and resolves sprite paths from the caller's directory. Update the link if the package moves. This build includes the CLI, optional model planning, local Skill, generic atlases and Godot 4 viewer. MCP and dedicated Phaser, Cocos and Unity adapters are outside this release.
 
 ## Try it
 
@@ -172,6 +188,6 @@ After editing the Godot viewer, run `npm run embed` to refresh the offline expor
 
 ## License
 
-The code and original demo art are available under the [MIT license](LICENSE). Imported artwork retains its own terms.
+The code and original demo art are available under the [MIT license](LICENSE). Imported artwork retains its own terms. Kenney provides the external test fixtures under [CC0](bench/general/art/README.md).
 
 The CLI bundles synchronous pngjs 7.0.0 modules under their [MIT license](vendor/pngjs/LICENSE). See [origin and modifications](vendor/pngjs/ORIGIN.md). Images are processed as 8-bit RGBA. Source files are untouched. Color profiles, 16-bit precision and ancillary metadata are not preserved.

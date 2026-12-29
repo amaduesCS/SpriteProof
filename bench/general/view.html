@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>SpriteProof · 小模型选帧实测</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f4ee;
+        color: #172f35;
+        font:
+          15px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          sans-serif;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button,
+      select,
+      summary {
+        touch-action: manipulation;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #ed835d;
+      }
+      a {
+        color: inherit;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+      main {
+        max-width: 1090px;
+        margin: auto;
+        padding: 0 30px 55px;
+      }
+      nav,
+      .spread,
+      .controls,
+      .row,
+      .legend,
+      .switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      nav {
+        height: 74px;
+        border-bottom: 1px solid #bac8c4;
+      }
+      nav strong {
+        font:
+          bold 21px -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        letter-spacing: -0.7px;
+      }
+      nav strong:before {
+        content: '';
+        display: inline-block;
+        background: #167968;
+        width: 15px;
+        height: 15px;
+        margin-right: 10px;
+        box-shadow: 4px -4px #ed9164;
+      }
+      nav a,
+      .eyebrow,
+      .num,
+      code,
+      .legend,
+      .note,
+      footer,
+      .small {
+        font:
+          13px/1.5 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      nav div {
+        display: flex;
+        gap: 18px;
+      }
+      .eyebrow {
+        color: #246e63;
+        letter-spacing: 1.3px;
+        font-weight: 600;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      header {
+        padding: 32px 0 23px;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 42px);
+        line-height: 1.25;
+        letter-spacing: -1.3px;
+        margin: 7px 0 10px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      .muted,
+      small,
+      .note,
+      footer {
+        color: #526966;
+      }
+      header p {
+        max-width: 645px;
+      }
+      .art {
+        align-self: end;
+        display: flex;
+        align-items: flex-end;
+        border-bottom: 3px solid #26484a;
+        padding: 0 9px;
+        gap: 14px;
+        margin-bottom: 4px;
+      }
+      .art img {
+        height: 85px;
+      }
+      .art img:last-child {
+        height: 76px;
+      }
+      .switch {
+        border: 1px solid #bdcfca;
+        border-radius: 9px;
+        padding: 4px;
+        gap: 2px;
+      }
+      .switch button {
+        background: none;
+        border: none;
+        border-radius: 6px;
+        padding: 7px 16px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .switch [aria-pressed='true'] {
+        background: #17383e;
+        color: #fff;
+      }
+      .controls {
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .board {
+        background: #fff;
+        border: 1px solid #d7ded9;
+        border-radius: 15px;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 31% 1fr;
+      }
+      .lead {
+        background: #153a40;
+        color: #faf9f0;
+        padding: 23px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .lead .eyebrow {
+        color: #a6daca;
+      }
+      .score {
+        font-size: clamp(54px, 6vw, 74px);
+        font-weight: 700;
+        letter-spacing: -4px;
+        line-height: 1.17;
+        font-variant-numeric: tabular-nums;
+      }
+      .delta {
+        margin: 9px 0 4px;
+        font-weight: 600;
+        color: #9deaca;
+        font-size: 16px;
+      }
+      .lead .small {
+        color: #c4dcd7;
+        font-size: 12px;
+      }
+      .bars {
+        padding: 23px 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        justify-content: center;
+      }
+      .barrow {
+        display: grid;
+        grid-template-columns: 112px 1fr 67px 64px;
+        gap: 12px;
+        align-items: center;
+      }
+      .barrow b {
+        font-size: 14px;
+      }
+      .num {
+        font-size: 13px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .track {
+        height: 13px;
+        background: #f1f2ed;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #90a9a9;
+      }
+      .featured .track i {
+        background: #147868;
+      }
+      .featured {
+        color: #066c57;
+      }
+      .subtext {
+        font-size: 13px;
+        color: #4e6767;
+        border-top: 1px solid #d8e1dc;
+        padding-top: 12px;
+      }
+      .caution {
+        margin: 16px 0 31px;
+        padding: 12px 17px;
+        border-left: 3px solid #dd733c;
+        background: #ffebda;
+        color: #763f21;
+        font-size: 14px;
+      }
+      .heat {
+        background: #fff;
+        border: 1px solid #d7ded9;
+        border-radius: 14px;
+        padding: 20px 26px;
+        margin: 14px 0 16px;
+      }
+      .legend {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        font-size: 12px;
+      }
+      .key:before {
+        content: '';
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        background: var(--c);
+        margin-right: 5px;
+        border-radius: 2px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(20, 1fr);
+        gap: 6px;
+        flex: 1;
+      }
+      .row {
+        margin: 8px 0;
+        gap: 13px;
+      }
+      .row b {
+        min-width: 84px;
+        font-size: 14px;
+      }
+      .row .num {
+        min-width: 54px;
+      }
+      .cell {
+        background: var(--c);
+        border: 0;
+        height: 24px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-family: ui-monospace, monospace;
+        color: #fff;
+        padding: 0;
+        position: relative;
+      }
+      .cell[aria-pressed='true'] {
+        outline: 2px solid #18393f;
+        outline-offset: 2px;
+      }
+      .cell:hover {
+        filter: brightness(0.85);
+      }
+      .ok {
+        --c: #188270;
+      }
+      .extra {
+        --c: #c8542b;
+      }
+      .miss {
+        --c: #dfdfd6;
+        color: #4d5857;
+      }
+      .bad {
+        --c: #6c5994;
+      }
+      .detail {
+        border-top: 1px solid #d7ded9;
+        margin-top: 17px;
+        padding-top: 15px;
+      }
+      .detail h3 {
+        padding: 6px 0;
+        font-size: 18px;
+      }
+      .detail p {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .detail code {
+        font-size: 12px;
+      }
+      .note {
+        font-size: 12px;
+      }
+      details {
+        margin-top: 10px;
+      }
+      summary {
+        cursor: pointer;
+        font-size: 14px;
+        color: #14655c;
+        font-weight: 600;
+      }
+      .raw {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .raw div {
+        min-width: 0;
+      }
+      .raw pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+        color: #20393a;
+        background: #f3f5f1;
+        padding: 10px;
+        margin: 0;
+      }
+      select {
+        border: 1px solid #c4ceca;
+        padding: 6px 9px;
+        border-radius: 7px;
+        background: #fff;
+        font-size: 13px;
+      }
+      .guide {
+        font-size: 13px;
+        margin: 5px 0;
+      }
+      .results {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        margin-top: 32px;
+      }
+      .results h2 {
+        margin: 4px 0 9px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        margin: 10px 0;
+      }
+      td,
+      th {
+        text-align: right;
+        border-bottom: 1px solid #d3ddd6;
+        padding: 9px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        color: #53726e;
+        font-size: 12px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      .results p {
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      footer {
+        font-size: 12px;
+        border-top: 1px solid #bdccc7;
+        padding-top: 16px;
+        margin-top: 30px;
+      }
+      footer p + p {
+        margin-top: 9px;
+      }
+      @media (max-width: 800px) {
+        .art {
+          display: none;
+        }
+        .board {
+          grid-template-columns: 1fr;
+        }
+        .lead {
+          padding: 20px 24px;
+        }
+        .bars {
+          padding: 19px 21px;
+        }
+        .grid {
+          gap: 4px;
+        }
+        .results {
+          grid-template-columns: 1fr;
+        }
+        .heat {
+          padding: 14px;
+        }
+        .barrow {
+          grid-template-columns: 96px 1fr 62px 55px;
+          gap: 6px;
+        }
+        .legend {
+          gap: 9px;
+        }
+        .cell {
+          font-size: 0;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+        .row {
+          gap: 8px;
+        }
+        .row b {
+          min-width: 73px;
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 570px) {
+        #rounds {
+          font-size: 11px;
+          letter-spacing: -0.25px;
+        }
+        main {
+          padding: 0 15px 30px;
+        }
+        nav {
+          height: 58px;
+        }
+        nav strong {
+          font-size: 18px;
+        }
+        nav a {
+          font-size: 12px;
+        }
+        header {
+          padding: 22px 0 15px;
+        }
+        nav div {
+          gap: 10px;
+        }
+        header p,
+        .muted {
+          font-size: 13px;
+        }
+        .switch {
+          width: 100%;
+        }
+        .switch button {
+          flex: 1;
+          padding: 6px;
+        }
+        .controls {
+          gap: 9px;
+        }
+        .lead {
+          padding: 16px 19px;
+        }
+        .bars {
+          padding: 17px 13px;
+        }
+        .barrow {
+          grid-template-columns: 82px 1fr 56px 50px;
+          gap: 4px;
+        }
+        .barrow b,
+        .num {
+          font-size: 12px;
+        }
+        .grid {
+          grid-template-columns: repeat(10, 1fr);
+          gap: 4px;
+        }
+        .cell {
+          height: 17px;
+        }
+        .raw {
+          grid-template-columns: 1fr;
+        }
+        .row {
+          margin: 12px 0;
+        }
+        .row b {
+          min-width: 68px;
+        }
+        .row .num {
+          min-width: 40px;
+        }
+        .legend {
+          justify-content: flex-start;
+        }
+        .toolbox {
+          flex-wrap: wrap;
+          justify-content: flex-start;
+          gap: 7px;
+        }
+        .heat {
+          padding: 12px;
+        }
+        .caution {
+          margin-bottom: 22px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .note {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <strong>SpriteProof</strong>
+        <div><a href="results/cases.csv">逐题 CSV ↗</a><a href="results/summary.json">统计 JSON ↗</a></div>
+      </nav>
+      <header class="spread">
+        <div>
+          <div class="eyebrow">RC.3　/　120 条新指令　·　46,425 帧</div>
+          <h1>小模型能选对哪些帧？</h1>
+          <p class="muted">每条指令都在三组素材上执行。多选、漏选一帧，或回复无法解析，整题就算失败。</p>
+        </div>
+        <div class="art">ART_PLACEHOLDER</div>
+      </header>
+      <div class="controls">
+        <div class="switch">
+          <button id="tiny" aria-pressed="true">Qwen3 · 1.7B</button
+          ><button id="large" aria-pressed="false">Qwen4 · 35B</button>
+        </div>
+        <span id="rounds" class="small muted"></span>
+      </div>
+      <section class="board">
+        <div class="lead">
+          <div class="eyebrow" id="title"></div>
+          <div class="score" id="score"></div>
+          <b id="correct"></b>
+          <div class="delta" id="delta"></div>
+          <div class="small" id="ci"></div>
+        </div>
+        <div class="bars" id="bars"></div>
+      </section>
+      <div id="warning" class="caution"></div>
+      <div class="spread tools">
+        <h2>逐题看选帧结果</h2>
+        <div class="spread toolbox">
+          <select id="strategy" aria-label="选帧策略">
+            <option value="small">方向选择 · small</option>
+            <option value="hybrid">默认混合 · hybrid</option>
+            <option value="local">纯规则 · local</option>
+            <option value="rc1">旧版 · model</option></select
+          ><select id="round" aria-label="测试轮次"></select>
+        </div>
+      </div>
+      <div class="spread tools" style="margin-top: 9px">
+        <p class="muted guide">点任意方格，查看指令、模型回复和逐帧差异。</p>
+        <div class="legend">
+          <span class="key ok">完全正确</span><span class="key extra">含多选</span
+          ><span class="key miss">仅漏选</span><span class="key bad">无效</span>
+        </div>
+      </div>
+      <section class="heat">
+        <div id="grid"></div>
+        <div id="detail" class="detail" aria-live="polite"></div>
+      </section>
+      <div class="results">
+        <section>
+          <div class="eyebrow">01　/　模型贡献</div>
+          <h2>哪些请求交给了模型？</h2>
+          <p>
+            单个明确动作的口语描述可交给小模型，模型只答偏高、偏低、双向或不改。程序决定动作、帧号和锚点。复杂请求可能交回人工复核。
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>方向选择模式</th>
+                <th>纯规则</th>
+                <th>加入模型</th>
+              </tr>
+            </thead>
+            <tbody id="role"></tbody>
+          </table>
+          <p id="roleNote"></p>
+        </section>
+        <section>
+          <div class="eyebrow">02　/　像素检查</div>
+          <h2>阴影能和脚底分开吗？</h2>
+          <p>93 张轮廓上另外生成 3,534 个测试。色块、阴影和腾空看是否拦截，透明度变化看是否对准真实底边。</p>
+          <table>
+            <thead>
+              <tr>
+                <th>新扰动</th>
+                <th>旧版正确</th>
+                <th>新版正确</th>
+              </tr>
+            </thead>
+            <tbody id="pixel"></tbody>
+          </table>
+          <p>
+            渐变阴影中仍有 <span id="shadows"></span> 例穿过检查。带实心阴影、拖尾或武器的帧需要人工看落点。
+          </p>
+        </section>
+      </div>
+      <footer>
+        <p>
+          样本是人工编写的中英文指令和可控像素变体。模型不看图片。每条指令的三套布局共同决定成败，三轮重复保留在同一统计组。图中区间是按题号配对重采样
+          10,000 次得到的 95% 区间。允许空选的题只有正确不改才算通过。
+        </p>
+        <p>
+          素材来自 Kenney（CC0）和 SpriteProof 原创示例。<a href="results/frames.jsonl">选帧集合</a>　<a
+            href="results/novel.csv"
+            >图像压力测试</a
+          >　<a href="roundtrip.json">导出校验</a>
+        </p>
+      </footer>
+    </main>
+    <script>
+      const { summary, records, selection, raw } = REPORT_PAYLOAD;
+      const $ = (id) => document.getElementById(id);
+      const types = {
+        above: '脚底偏高',
+        below: '脚底偏低',
+        both: '双向修正',
+        hold: '不应修改',
+        numeric: '数字条件',
+        complex: '组合条件',
+      };
+      const labels = { rc1: '旧版条件生成', local: '纯规则', hybrid: '默认混合', small: '方向选择' };
+      let run = 'qwen17',
+        active = 'transfer-above-1';
+      function put(parent, tag, text, style) {
+        const el = document.createElement(tag);
+        if (style) el.className = style;
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      }
+      function ratio(s, key) {
+        return s[key].correct + ' / ' + s.n;
+      }
+      function pct(s, key) {
+        return ((100 * s[key].correct) / s.n).toFixed(1) + '%';
+      }
+      function table(id, rows) {
+        const el = $(id);
+        el.replaceChildren();
+        for (const row of rows) {
+          const tr = put(el, 'tr', '');
+          for (const v of row) put(tr, 'td', v);
+        }
+      }
+      function showModel(key) {
+        run = key;
+        const tiny = run === 'qwen17',
+          focus = tiny ? 'small' : 'hybrid',
+          ref = tiny ? 'local' : 'rc1';
+        $('tiny').setAttribute('aria-pressed', tiny);
+        $('large').setAttribute('aria-pressed', !tiny);
+        const scores = summary.runs[run].scores,
+          s = scores.all,
+          delta = tiny ? s.smallVsLocal : s.hybridVsRc1;
+        $('rounds').textContent = Object.entries(scores.rounds)
+          .map(([r, x]) => '第 ' + r + ' 轮 ' + x[focus].correct + '/' + x.n)
+          .join('　');
+        $('title').textContent = labels[focus] + '模式  /  完全正确率';
+        $('score').textContent = pct(s, focus);
+        $('correct').textContent = ratio(s, focus) + ' 次全部选对';
+        $('delta').textContent =
+          '比' +
+          labels[ref] +
+          (delta.deltaPP >= 0 ? '高 ' : '低 ') +
+          Math.abs(delta.deltaPP).toFixed(1) +
+          ' 个百分点';
+        $('ci').textContent = '95% 区间　' + delta.ci95[0] + ' 至 ' + delta.ci95[1] + ' 个百分点';
+        $('bars').replaceChildren();
+        for (const k of Object.keys(labels)) {
+          const row = put($('bars'), 'div', '', k === focus ? 'barrow featured' : 'barrow');
+          put(row, 'b', labels[k]);
+          const track = put(row, 'div', '', 'track');
+          put(track, 'i', '').style.width = pct(s, k);
+          put(row, 'span', ratio(s, k), 'num');
+          put(row, 'b', pct(s, k), 'num');
+        }
+        put(
+          $('bars'),
+          'p',
+          tiny
+            ? '三轮都答对的有 ' +
+                s.allPass.small +
+                ' / ' +
+                s.distinct +
+                ' 条。仅看需要实际修改的请求，方向选择答对 ' +
+                ratio(scores.positive, focus) +
+                ' 次。'
+            : '默认混合模式让模型生成规则处理不了的条件。仅看需要实际修改的请求，默认混合答对 ' +
+                ratio(scores.positive, focus) +
+                ' 次。',
+          'subtext'
+        );
+        const result = s[focus];
+        $('warning').textContent =
+          '有 ' +
+          result.overCases +
+          ' 次提案多选，其中 ' +
+          scores.groups.hold[focus].overCases +
+          ' 次本应保持不动。手调、腾空等受保护帧改动 ' +
+          result.protectedWrites +
+          ' 次。应用前请逐帧确认。';
+        $('strategy').value = focus;
+        $('round').replaceChildren();
+        for (const r of Object.keys(scores.rounds)) {
+          const opt = put($('round'), 'option', '第 ' + r + ' 轮');
+          opt.value = r;
+        }
+        table('role', [
+          ['模型实际接手', ratio(scores.direction, 'local'), ratio(scores.direction, 'small')],
+          [
+            '其中需要改帧',
+            ratio(scores.positiveDirection, 'local'),
+            ratio(scores.positiveDirection, 'small'),
+          ],
+          ['不应修改', ratio(scores.groups.hold, 'local'), ratio(scores.groups.hold, 'small')],
+        ]);
+        $('roleNote').textContent =
+          '描述脚底偏低时答对 ' +
+          ratio(scores.groups.below, 'small') +
+          ' 次，偏高时答对 ' +
+          ratio(scores.groups.above, 'small') +
+          ' 次。模型可能混淆角色的偏移与修正方向。';
+        active = tiny ? 'transfer-above-1' : 'transfer-complex-1';
+        grid();
+      }
+      function grid() {
+        const key = $('strategy').value,
+          r = Number($('round').value);
+        const data = records.filter((x) => x.run === run && x.round === r);
+        $('grid').replaceChildren();
+        for (const [group, name] of Object.entries(types)) {
+          const row = put($('grid'), 'div', '', 'row');
+          put(row, 'b', name);
+          const boxes = put(row, 'div', '', 'grid');
+          const subset = data
+            .filter((x) => x.group === group)
+            .sort((a, b) => Number(a.id.split('-').pop()) - Number(b.id.split('-').pop()));
+          subset.forEach((x, i) => {
+            const y = x[key],
+              state = y.ok ? 'ok' : y.error ? 'bad' : y.extra ? 'extra' : 'miss';
+            const b = put(boxes, 'button', i + 1, 'cell ' + state);
+            b.title = x.request;
+            b.setAttribute('aria-label', x.request + ' ' + (y.ok ? '正确' : '失败'));
+            b.setAttribute('aria-pressed', x.id === active);
+            b.onclick = () => {
+              active = x.id;
+              for (const u of document.querySelectorAll('.cell')) u.setAttribute('aria-pressed', u === b);
+              detail(x, key);
+            };
+            if (active === x.id) detail(x, key);
+          });
+          put(row, 'span', subset.filter((x) => x[key].ok).length + ' / 20', 'num');
+        }
+      }
+      function detail(x, key) {
+        const el = $('detail'),
+          v = x[key];
+        el.replaceChildren();
+        put(
+          el,
+          'code',
+          x.id + '  ·  ' + labels[key] + '  ·  ' + (v.ok ? '正确' : v.error || '有差异'),
+          'note'
+        );
+        put(el, 'h3', x.request);
+        put(el, 'p', '三组共应改 ' + x.wanted + ' 帧　多选 ' + v.extra + ' 帧　漏选 ' + v.miss + ' 帧');
+        const reply =
+          key === 'local' || (key === 'hybrid' && !x.fallback) || (key === 'small' && !x.called)
+            ? '未调用模型'
+            : raw[run + '/' + x.id + (key === 'small' ? '#direction' : '') + '/' + x.round];
+        const box = put(el, 'details', '');
+        put(box, 'summary', '展开模型原文及帧号');
+        put(
+          box,
+          'p',
+          '动作顺序　' + x.labels.map((v, i) => i + 1 + ' ' + v + ' (' + x.lengths[i] + ')').join('  /  '),
+          'guide'
+        );
+        put(box, 'p', '帧号采用「动作号.帧号」，从 1 开始。A 偏高、B 偏低、C 双向、D 不改。', 'guide');
+        const pre = put(box, 'div', '', 'raw');
+        const first = put(pre, 'div', '');
+        put(first, 'pre', reply);
+        const next = put(pre, 'div', '');
+        for (const row of selection.filter((a) => a.run === run && a.round === x.round && a.id === x.id)) {
+          const actual = row[key] || [],
+            e = row.expected;
+          const diff = (a, b) => a.filter((v) => !b.includes(v)).join(' ') || '无';
+          put(
+            next,
+            'pre',
+            ['人形', '其他生物', '像素狐狸'][row.bank - 1] +
+              '  应改 ' +
+              e.length +
+              '，选中 ' +
+              actual.length +
+              '\n多选 ' +
+              diff(actual, e) +
+              '\n漏选 ' +
+              diff(e, actual)
+          );
+        }
+      }
+      $('shadows').textContent = summary.novel.byType.tapered.n - summary.novel.byType.tapered.rc3;
+      table(
+        'pixel',
+        Object.entries({ wedge: '独立色块', tapered: '渐变阴影', faded: '透明度变化', air: '腾空保护' }).map(
+          ([k, name]) => {
+            const d = summary.novel.byType[k];
+            return [name, d.rc1 + ' / ' + d.n, d.rc3 + ' / ' + d.n];
+          }
+        )
+      );
+      $('tiny').onclick = () => showModel('qwen17');
+      $('large').onclick = () => showModel('qwen4');
+      $('strategy').onchange = grid;
+      $('round').onchange = grid;
+      showModel('qwen17');
+    </script>
+  </body>
+</html>

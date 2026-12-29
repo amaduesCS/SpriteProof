@@ -46,6 +46,34 @@
     });
   }
 
+  // Require support from the bottom into the silhouette. Row counts alone
+  // cannot distinguish a nearby speck from a foot or a flat translucent shadow.
+  function supported(rgba, w, bounds, peak) {
+    const { left, right, top, bottom } = bounds;
+    // Scale the support test to the image. Faded sprites can still have a
+    // strong contact relative to the rest of the body.
+    const depth = Math.min(bottom - top, 36, Math.max(6, Math.ceil((bottom - top) / 3)));
+    const threshold = Math.max(96, Math.ceil(peak * 0.85));
+    let path = new Uint8Array(w + 2),
+      next = new Uint8Array(w + 2);
+    let dense = false;
+    for (let dy = 0; dy < depth; dy++) {
+      let seen = false;
+      const row = (bottom - 1 - dy) * w;
+      for (let x = left; x < right; x++) {
+        const alpha = rgba[(row + x) * 4 + 3];
+        const linked = dy === 0 || path[x] || path[x + 1] || path[x + 2];
+        next[x + 1] = alpha >= 96 && linked ? 1 : 0;
+        if (!next[x + 1]) continue;
+        if (dy < 2 && alpha >= threshold) dense = true;
+        seen = true;
+      }
+      if (!seen) return false;
+      [path, next] = [next, path];
+    }
+    return dense;
+  }
+
   // Half-open bounds in source pixels. y=bottom is the edge below the last row.
   function analyze(rgba, w, h) {
     dimensions(w, h);
@@ -55,6 +83,7 @@
       right = 0,
       bottom = 0,
       count = 0,
+      peak = 0,
       hash = 2166136261;
     const rows = new Uint32Array(h);
     for (let i = 0; i < rgba.length; i += 4) {
@@ -68,6 +97,7 @@
       top = Math.min(top, y);
       bottom = y + 1;
       count++;
+      if (alpha > peak) peak = alpha;
       if (alpha >= 96) rows[y]++;
     }
     const fingerprint = (hash >>> 0).toString(16).padStart(8, '0');
@@ -87,7 +117,8 @@
       sole > (right - left) * 0.85 ||
       separated ||
       !rows[bottom - 2] ||
-      count < 12;
+      count < 12 ||
+      !supported(rgba, w, bounds, peak);
     return { bounds, edges, uncertain, fingerprint };
   }
   function frames(p) {

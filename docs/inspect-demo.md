@@ -1,4 +1,4 @@
-# SpriteProof 0.2.0 · Ember
+# SpriteProof 0.3.0-rc.3 · Ember
 
 [完整 JSON / Full JSON](inspect-demo.json) · [接地配置 / Input](../examples/ember.json)
 

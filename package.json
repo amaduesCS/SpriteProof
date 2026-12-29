@@ -1,16 +1,19 @@
 {
   "name": "spriteproof",
-  "version": "0.2.0",
+  "version": "0.3.0-rc.3",
   "private": true,
   "description": "Offline sprite contact checks, safe alignment and Godot 4 verification for artists and agents.",
   "license": "MIT",
   "scripts": {
-    "test": "node --test tests/core.test.cjs tests/cli.test.cjs && node tools/embed-godot.cjs --check && node tools/demo-report.cjs --check",
+    "test": "node --test tests/core.test.cjs tests/cli.test.cjs tests/harness.test.cjs tests/transfer.test.cjs && node tools/embed-godot.cjs --check && node tools/demo-report.cjs --check",
     "test:browser": "node tests/browser.cjs",
     "examples": "node tools/examples.cjs",
     "embed": "node tools/embed-godot.cjs",
     "spriteproof": "node bin/spriteproof",
-    "demo:report": "node tools/demo-report.cjs"
+    "bench:run": "node bench/run.cjs",
+    "bench:score": "node bench/score.cjs",
+    "demo:report": "node tools/demo-report.cjs",
+    "bench:transfer": "node bench/general/score.cjs"
   },
   "devDependencies": {
     "playwright": "1.58.0"
@@ -24,6 +27,15 @@
   "files": [
     "bin",
     "cli",
+    "bench/*.cjs",
+    "bench/general",
+    "docs/generalization.md",
+    "docs/generalization.png",
+    "docs/transfer-scores.csv",
+    "bench/report.html",
+    "docs/harness.md",
+    "docs/harness-results.md",
+    "docs/harness-scores.csv",
     "vendor/pngjs",
     "src/core.js",
     "godot/*.gd",

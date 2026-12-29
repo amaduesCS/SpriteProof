@@ -1,12 +1,30 @@
-# SpriteProof 0.2.0
+# SpriteProof 0.3.0-rc.3
 
-[English](README.en.md) · [直接试用](index.html) · [Godot 4 工程](godot/project.godot) · [示例原图](examples/)
+[English](README.en.md) · [下载 AI 增强版 ZIP](https://github.com/amaduesCS/SpriteProof/releases/download/v0.3.0-rc.3/SpriteProof-0.3.0-rc.3.zip) · [发布说明](https://github.com/amaduesCS/SpriteProof/releases/tag/v0.3.0-rc.3) · [Godot 4 工程](godot/project.godot) · [示例原图](examples/)
 
-检查侧视精灵从站立切到行走时，脚底有没有突然离开地面。左右预览共用固定镜头。调好锚点后，可以替换同套 PNG，再到 Godot 4 里逐帧核对。
+角色站着时脚踩地，一走路就飘起来了？SpriteProof 能逐帧量出脚底和地面的距离，帮你校准应该踩地的画面，保留标记为腾空的动作。换一套新图后，还能核对之前手调的位置。
+
+**解压后双击 [index.html](index.html)**，就能在浏览器里看修正前后的狐狸动画。网页可离线使用。想让 AI 根据一句话选择要修的画面，请使用下方的命令行工具并配置模型。
 
 ![SpriteProof 工作台实拍。左图悬空 12 px，右图修正到 0 px](docs/editor.png)
 
-## v0.2.0 · 在命令行检查
+## 用一句话选择要修的画面 · AI 增强预发布版
+
+先用 `plan` 预览逐帧提案，核对后再用 `apply` 另存。例如“只修 Walk 中悬空超过 3 像素的帧”可完全离线完成。
+
+```sh
+node bin/spriteproof plan @demo --strategy local --request '只修 Walk 中悬空超过 3 像素的帧' --json
+```
+
+- `local` 只使用本地规则。默认 `hybrid` 先试规则，无法处理时按显式配置调用模型生成条件。`model` 保留早期模型路径用于对照。
+- `small` 适合弱模型。规则无法解析时，只有明确点名单个动作的简单描述才有机会交给模型判断偏高、偏低、双向或不改。其余请求转人工复核。小模型会混淆脚底位置与修正方向，也可能误解只读要求。只检查时请用 `inspect`。
+- 最新 120 条新题中，Qwen3 1.7B 的 `small` 三轮完全正确率为 70.0%，纯规则为 39.2%。Qwen4 35B 同批单轮以 `hybrid` 最高，答对 109/120。样本为作者编写的中英文请求和已标注的可控变体。结果不衡量自动识别人体触地的能力。
+
+[泛化实测与复现](docs/generalization.md) · [配置与完整示例](docs/harness.md) · [早期实验](docs/harness-results.md) · [最终测试指令](bench/general/transfer.cjs)
+
+仅规划命令可能发出推理请求。回环地址上的网关可能转发请求文字和动作信息。模型接触不到图像。没有可信接地标注时需人确认。只想批量修正全部合格接地帧，直接使用离线 `align --ground`。
+
+## 在命令行检查
 
 [逐帧实测报告](docs/inspect-demo.md) · [报告 JSON](docs/inspect-demo.json) · [接地配置](examples/ember.json) · [Agent Skill](skills/spriteproof/SKILL.md)
 
@@ -25,7 +43,7 @@ node bin/spriteproof verify atlas --against fixed.spriteproof.json --json
 想在另一个项目中使用 `spriteproof` 命令，可在空目录本地安装 CLI 压缩包。以下路径以实际下载位置为准。CLI 包包含 Skill、示例和引擎模板，完整 Web 工作台与测试请使用源码 ZIP。
 
 ```sh
-npm install --offline --no-save --ignore-scripts /path/to/spriteproof-0.2.0.tgz
+npm install --offline --no-save --ignore-scripts /path/to/spriteproof-0.3.0-rc.3.tgz
 ./node_modules/.bin/spriteproof --help
 ```
 
@@ -54,7 +72,7 @@ npm install --offline --no-save --ignore-scripts /path/to/spriteproof-0.2.0.tgz
 ```json
 {
   "format": "SpriteProofReport/1",
-  "version": "0.2.0",
+  "version": "0.3.0-rc.3",
   "command": "inspect",
   "status": "fail",
   "exitCode": 1,
@@ -85,7 +103,7 @@ fi
 node "$dest/scripts/spriteproof.cjs" --version
 ```
 
-开启能发现此技能的新会话，输入「用 $spriteproof 检查 ./sprites，给我逐帧报告。只修正确认接地的帧，另存项目并验证导出。」启动脚本通过链接定位 CLI，素材相对路径始终按调用目录解析。移动项目后需更新链接。v0.2.0 只提供本地 CLI、Skill、通用图集和 Godot 4 参考查看器。暂未提供 MCP 服务和 Phaser、Cocos、Unity 专用适配器。
+开启能发现此技能的新会话，输入「用 $spriteproof 检查 ./sprites，给我逐帧报告。只修正确认接地的帧，另存项目并验证导出。」启动脚本通过链接定位 CLI，素材相对路径始终按调用目录解析。移动项目后需更新链接。当前版本提供 CLI、可选模型规划、Skill、通用图集和 Godot 4 参考查看器。暂未提供 MCP 服务和 Phaser、Cocos、Unity 专用适配器。
 
 ## 先试一次
 
@@ -172,6 +190,6 @@ GODOT4=/path/to/godot SP_RENDER=1 npm run test:browser
 
 ## 许可
 
-本项目代码和随附的原创美术采用 [MIT 许可](LICENSE)。导入的素材归原权利人所有。
+本项目代码和随附的原创美术采用 [MIT 许可](LICENSE)。导入的素材归原权利人所有。外部测试素材由 Kenney 以 [CC0](bench/general/art/README.md) 提供。
 
 CLI 附带 pngjs 7.0.0 同步模块，采用其原有 [MIT 许可](vendor/pngjs/LICENSE)。[来源与修改记录](vendor/pngjs/ORIGIN.md)。PNG 以 8 位 RGBA 处理，原文件保持不变。色彩配置、16 位精度和附加元数据不会原样保留。

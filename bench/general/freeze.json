@@ -1,0 +1,20 @@
+{
+  "lockedAt": "2026-12-29T18:56:44.019Z",
+  "baseline": "0.3.0-rc.1",
+  "candidate": "0.3.0-rc.3",
+  "protocol": "120 new authored requests after code freeze: 20 per direction (above, below, both), 20 no edits, 40 mixed and quantitative. 1.7B temperature 0.45 three rounds. 35B temperature 0 one round. Every instruction must match all three pixel layouts exactly. D or review is correct only for an empty target set. Invalid outputs fail.",
+  "comparisons": "Compare small vs RC1 and small vs local, including only nonempty target sets separately. Report hybrid, model-routed cases, numerical and qualitative cases, both languages, over-selection, protected edits. 10000 paired bootstrap samples clustered by ID.",
+  "geometry": "Keep the initial stress test as development data. Add new artifacts and clean alpha levels after freezing the relative-alpha and depth rule. No retuning.",
+  "files": {
+    "cli/small.cjs": "62b6181973c6de44aba8567f54350e6e84c72ce6f5bc9b64fc595352b2f57358",
+    "cli/intent.cjs": "2656e7cadc830221f9db22fc0e0672c844bf9b52ce96a2a37b5562c78908d64a",
+    "cli/scope.cjs": "89bec7c5a73db93c519b302891fe159ba7d4becac6d5a1e0826c9df1d1d53984",
+    "cli/planner.cjs": "d899dc5e58a1d3c5533d381774cffaca7ad3ef1dbc8247d21104544c6f7b330e",
+    "cli/model.cjs": "35a689b1245d35686da0baf941337d8ecbb46d12e1f1a03c50f35a4a786472b0",
+    "cli/main.cjs": "2d303fb805b610ac9b548204b30035aaf613f3a5a95e10c9b68c02f69f5cc17e",
+    "src/core.js": "16af7c8f2b9c3ffdcbab013b6ed80e60edab3e0934b45e4817cf48be3595bfff",
+    "bench/general/collect.cjs": "1e3511588d50ca3ba4b196ab0675392115de01c1c731ac9e94d0db5945581aa5",
+    "bench/general/collect_mlx.py": "93c267172a64cf0a5ff54b9775d3d0804132938f2af4d4a49bbd0a4d6eff30c9",
+    "bench/general/artwork.cjs": "e2869aeb4c98c87e6dd8528b73b75af3fdfd9ccef7ed5bba776daf47085c1690"
+  }
+}

@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+  />
+  <title>SpriteProof · 小模型选帧实测</title>
+  <style>
+    :root {
+      --ink: #191e33;
+      --dim: #586179;
+      --teal: #00735f;
+      --mint: #89ebc5;
+      --paper: #f4f4ee;
+      --line: #dfe0dc;
+      --hot: #b54624;
+      --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        15px/1.65 system-ui,
+        'PingFang SC',
+        sans-serif;
+    }
+    main {
+      max-width: 1140px;
+      margin: auto;
+      padding: 0 28px 55px;
+    }
+    header,
+    .row,
+    .controls,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      height: 76px;
+    }
+    header b {
+      font: 900 22px var(--mono);
+      letter-spacing: -1.4px;
+    }
+    .kicker,
+    header small,
+    .meta {
+      font: 600 12px/1.5 var(--mono);
+      letter-spacing: 1px;
+      color: var(--dim);
+    }
+    header a {
+      color: var(--teal);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px solid;
+    }
+    .hero {
+      display: flex;
+      background: var(--ink);
+      color: white;
+      border-radius: 19px;
+      align-items: center;
+      gap: 24px;
+      padding: 30px 40px;
+    }
+    .hero .kicker {
+      color: var(--mint);
+    }
+    .hero img {
+      width: 142px;
+      image-rendering: pixelated;
+      margin-left: auto;
+      filter: drop-shadow(0 6px 0 #101429);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      line-height: 1.29;
+      font-size: clamp(25px, 3.3vw, 41px);
+      letter-spacing: -1px;
+      margin: 10px 0;
+    }
+    .hero p {
+      color: #d9ddec;
+      font-size: 15px;
+    }
+    .hero strong {
+      color: var(--mint);
+    }
+    h2 {
+      font-size: 21px;
+      line-height: 1.55;
+      letter-spacing: -0.5px;
+    }
+    .block {
+      background: white;
+      border-radius: 17px;
+      padding: 26px 30px;
+      margin-top: 16px;
+      border: 1px solid var(--line);
+    }
+    .small {
+      font-size: 13px;
+      color: var(--dim);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 30px;
+      margin-top: 20px;
+      align-items: center;
+    }
+    .metrics {
+      display: grid;
+      gap: 18px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 117px 1fr 66px;
+      align-items: center;
+      gap: 14px;
+    }
+    .bar strong {
+      text-align: right;
+      font: bold 17px var(--mono);
+    }
+    .bar label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .track {
+      height: 18px;
+      border-radius: 5px;
+      background: #eef0f3;
+      overflow: hidden;
+    }
+    .fill {
+      background: #7b86a7;
+      height: 100%;
+      border-radius: 5px;
+    }
+    .bar:last-child .fill {
+      background: var(--teal);
+    }
+    .bar:last-child {
+      color: var(--teal);
+    }
+    .summary {
+      border-left: 1px solid var(--line);
+      padding: 0 0 0 29px;
+    }
+    .huge {
+      font: 800 38px var(--mono);
+      letter-spacing: -1px;
+      color: var(--teal);
+    }
+    p + p {
+      margin-top: 7px;
+    }
+    .note {
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+      padding-top: 16px;
+    }
+    table {
+      width: 100%;
+      text-align: right;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .scroll {
+      overflow: auto;
+      margin: 12px 0;
+    }
+    th,
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e9eaea;
+    }
+    th {
+      font-size: 12px;
+      color: var(--dim);
+      font-weight: 500;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+    tr:last-child td {
+      border: 0;
+    }
+    .accent {
+      color: var(--teal);
+      font-weight: 700;
+    }
+    td > b {
+      color: var(--teal);
+    }
+    .controls {
+      justify-content: start;
+      margin-top: 17px;
+      gap: 8px;
+    }
+    button,
+    select {
+      padding: 9px 12px;
+      background: #f6f7f6;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      color: var(--ink);
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button:hover,
+    select:focus {
+      border-color: var(--teal);
+    }
+    #case {
+      flex: 1;
+      min-width: 190px;
+    }
+    #query {
+      background: #f0f6f3;
+      padding: 14px 18px;
+      border-left: 4px solid var(--teal);
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      color: var(--dim);
+      font-size: 12px;
+      margin: 14px 0;
+    }
+    .legend span:before {
+      content: '';
+      border-radius: 4px;
+      display: inline-block;
+      height: 12px;
+      width: 12px;
+      margin-right: 5px;
+      vertical-align: middle;
+      background: var(--swatch);
+    }
+    .frames {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin: 7px 0 14px;
+    }
+    .frames button {
+      font: bold 12px var(--mono);
+      border: none;
+      padding: 0;
+      width: 29px;
+      height: 30px;
+      border-radius: 5px;
+      line-height: 30px;
+    }
+    .frames button:hover,
+    .frames button:focus {
+      outline: 2px solid #243049;
+      outline-offset: 1px;
+    }
+    .ok {
+      background: #b9f2dc;
+      color: #005246;
+    }
+    .extra {
+      background: #faad95;
+      color: #622510;
+    }
+    .miss {
+      background: #ffe194;
+      color: #5d4200;
+    }
+    .locked {
+      background: #e7e9ef;
+      color: #555f78;
+    }
+    .skip {
+      background: #f4f5f1;
+      color: #667260;
+    }
+    #details {
+      font-size: 13px;
+      margin-top: 10px;
+      color: var(--dim);
+      min-height: 22px;
+    }
+    #comparisons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .panel {
+      padding: 14px 15px 3px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+    }
+    .panel h3 {
+      font-size: 15px;
+    }
+    .panel small {
+      font-size: 12px;
+    }
+    .bad {
+      color: var(--hot);
+    }
+    .panel .line {
+      font-size: 12px;
+      color: var(--dim);
+    }
+    footer {
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 19px;
+    }
+    @media (max-width: 760px) {
+      main {
+        padding: 0 12px 25px;
+      }
+      header {
+        height: 62px;
+      }
+      header small,
+      .hero img {
+        display: none;
+      }
+      .hero,
+      .block {
+        padding: 20px 17px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 19px;
+      }
+      .summary {
+        border-left: none;
+        padding: 0;
+      }
+      .bar {
+        grid-template-columns: 94px 1fr 59px;
+        gap: 9px;
+      }
+      .bar strong {
+        font-size: 15px;
+      }
+      .huge {
+        font-size: 31px;
+      }
+      .hero p {
+        font-size: 14px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      .row {
+        gap: 3px;
+      }
+      table {
+        font-size: 13px;
+      }
+      #case {
+        flex: 1 1 100%;
+      }
+    }
+    footer span {
+      overflow-wrap: anywhere;
+    }
+    #query {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <main>
+    <header>
+      <b>SpriteProof</b><small>SPRITE ANCHOR BENCHMARK　/　01</small
+      ><a href="scores.csv" download>下载逐题 CSV ↓</a>
+    </header>
+    <div class="hero">
+      <div>
+        <div class="kicker">LOCAL MODEL　/　精灵动画落点修正</div>
+        <h1>小模型能把每一帧都选对吗？</h1>
+        <p>同一批素材，同一条指令。比较模型逐帧挑选与<strong>模型读懂条件、程序计算帧号</strong>的效果。</p>
+      </div>
+      <img alt="项目内置的狐狸精灵" src="data:image/png;base64,@@FOX@@" />
+    </div>
+    <section class="block">
+      <div class="row">
+        <h2>整条指令完全正确</h2>
+        <span class="small"><span id="primary"></span> · 36 条指令 × 3 轮 · 温度 0.5</span>
+      </div>
+      <div class="grid">
+        <div class="metrics" id="bars"></div>
+        <div class="summary" id="summary"></div>
+      </div>
+      <p class="small note">
+        少改一帧、多改一帧、输出无法执行，都判整条失败。对照组也拿到了精确的像素偏差。候选组还拿到了程序筛过的安全帧。所有分数按原始提案计算，落盘前另有保护检查。
+      </p>
+    </section>
+    <section class="block">
+      <div class="row">
+        <h2>三轮都做对了吗？</h2>
+        <span class="small">每轮满分 36 条</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>操作方式</th>
+              <th>第 1 轮</th>
+              <th>第 2 轮</th>
+              <th>第 3 轮</th>
+              <th>三轮全对</th>
+              <th>格式失败</th>
+              <th>多选帧</th>
+              <th>漏选帧</th>
+            </tr>
+          </thead>
+          <tbody id="rounds"></tbody>
+        </table>
+      </div>
+      <p id="stability" class="small"></p>
+    </section>
+    <section class="block">
+      <div class="row">
+        <h2>换一批指令，再测两个模型</h2>
+        <span class="small">24 条新指令 · 每个模型单轮 · 温度 0</span>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>模型</th>
+              <th>改进提示的候选组</th>
+              <th>Harness</th>
+              <th>提升（百分点）</th>
+              <th>95% 区间（百分点）</th>
+              <th>胜 / 负 / 平</th>
+            </tr>
+          </thead>
+          <tbody id="held"></tbody>
+        </table>
+      </div>
+      <p class="small" id="delivery"></p>
+      <p class="small">
+        复测包含中英指令与不同长度的动作。区间按任务配对重采样 10,000 次，仅描述这批合成任务。下限触及 0
+        的结果仍不充分。
+      </p>
+    </section>
+    <section class="block">
+      <div class="row">
+        <h2>逐帧核对</h2>
+        <span class="small">点击帧号查看参考答案及原始提案</span>
+      </div>
+      <div class="controls">
+        <select id="set" aria-label="测试集">
+          <option value="main">主测试 · Qwen4</option>
+          <option value="qwen">复测 · Qwen4</option>
+          <option value="aeon">复测 · AEON4</option></select
+        ><select id="round" aria-label="轮次"></select
+        ><select id="case" aria-label="任务"></select
+        ><button id="next">下一条 →</button>
+      </div>
+      <div id="query"></div>
+      <div class="legend">
+        <span style="--swatch: #b9f2dc">正确选中</span><span style="--swatch: #faad95">多选</span
+        ><span style="--swatch: #ffe194">漏选</span><span style="--swatch: #e7e9ef">受保护或已齐</span
+        ><span style="--swatch: #f4f5f1">范围外</span>
+      </div>
+      <div id="comparisons"></div>
+      <div id="details" aria-live="polite"></div>
+    </section>
+    <section class="block">
+      <h2>怎么理解这些数字</h2>
+      <p class="small note" id="caveat"></p>
+      <p class="small">
+        测试使用项目狐狸帧，程序注入可追溯的偏移、空帧、杂点、贴边、腾空标注与手动锚点。参考答案由预先写好的条件和注入值决定。它衡量的是对已标注数据的选帧和坐标修正能力，无法证明模型会从新图片推断脚是否接地。
+      </p>
+      <p class="small" id="data"></p>
+    </section>
+    <footer>SpriteProof · 离线实验记录 <span id="model-list"></span></footer>
+  </main>
+  <script>
+    const store = /*__DATA__*/ null;
+    const el = (id) => document.getElementById(id);
+    const names = { direct: '直接选帧', shortlist: '提供安全候选', scope: 'Harness' };
+    const m = store.main.stats,
+      a = m.arms,
+      s = a.scope;
+    function add(parent, tag, text, cls) {
+      const n = document.createElement(tag);
+      if (text !== undefined) n.textContent = text;
+      if (cls) n.className = cls;
+      parent.append(n);
+      return n;
+    }
+    function tr(id, values, cls) {
+      const row = add(el(id), 'tr', undefined, cls);
+      values.forEach((v) => add(row, 'td', v));
+    }
+    function option(id, value, text) {
+      add(el(id), 'option', text).value = value;
+    }
+    for (const [k, label] of Object.entries(names)) {
+      const b = a[k],
+        row = add(el('bars'), 'div', undefined, 'bar');
+      add(row, 'label', label);
+      const fill = add(add(row, 'div', undefined, 'track'), 'div', undefined, 'fill');
+      fill.style.width = b.exactPct + '%';
+      add(row, 'strong', b.exactPct.toFixed(1) + '%');
+      tr(
+        'rounds',
+        [label, ...b.perRound, b.allRoundsCorrect, b.invalid, b.extraEdits, b.missedEdits],
+        k === 'scope' ? 'accent' : ''
+      );
+    }
+    const modelName = (k) =>
+      store[k].stats.models
+        .map((x) => (/^qwen4-/i.test(x) ? 'Qwen4' : /^aeon4-/i.test(x) ? 'AEON4' : x))
+        .join(' / ') || '未返回模型名';
+    el('primary').textContent = modelName('main');
+    el('model-list').textContent = [
+      ...new Set(
+        Object.values(store)
+          .filter((x) => x.stats)
+          .flatMap((x) => x.stats.models)
+      ),
+    ].join(' · ');
+    for (const option of el('set').options)
+      option.textContent = (option.value === 'main' ? '主测试' : '复测') + ' · ' + modelName(option.value);
+    const fmt = (d) => (d > 0 ? '+' : '') + d.toFixed(1);
+    add(el('summary'), 'div', fmt(m.paired.shortlist.deltaPP) + ' pp', 'huge');
+    add(el('summary'), 'p', '相对安全候选组的提升（百分点）');
+    add(
+      el('summary'),
+      'p',
+      '完全正确 ' + s.correct + '/' + s.trials + '，候选组 ' + a.shortlist.correct + '/' + s.trials + '。',
+      'small'
+    );
+    el('stability').textContent =
+      'Harness 产生 ' +
+      s.extraEdits +
+      ' 个范围外提案，受保护帧实际改动 ' +
+      s.protectedWrites +
+      ' 个。格式失败也会产生漏选。用宽松解析复算，三组分别答对 ' +
+      [a.direct, a.shortlist, s].map((b) => b.lenientCorrect).join('、') +
+      ' 条。';
+    for (const k of ['qwen', 'aeon']) {
+      const label = modelName(k);
+      const b = store[k].stats,
+        d = b.paired.shortlist;
+      tr('held', [
+        label,
+        b.arms.shortlist.correct + '/24',
+        b.arms.scope.correct + '/24',
+        fmt(d.deltaPP),
+        d.ci95PP.join(' 至 '),
+        [d.wins, d.losses, d.ties].join(' / '),
+      ]);
+    }
+    el('delivery').textContent =
+      ['qwen', 'aeon']
+        .map(
+          (k) =>
+            modelName(k) +
+            ' 的 ' +
+            store[k].stats.requests +
+            ' 个测试位中，未取得模型正文 ' +
+            (store[k].stats.transportFailures + (store[k].stats.missingContent || 0)) +
+            ' 次'
+        )
+        .join('。') + '。缺失按失败计。';
+    const v = store.votes.scope;
+    el('caveat').textContent =
+      '现有 align 命令会修正全部合格帧，不读取局部编辑意图，符合 ' +
+      a.all.correct +
+      '/36 条请求。另将主测三轮输出回放，预先跳过无候选任务，再要求至少两次选帧一致。结果为 ' +
+      v.correct +
+      ' 条正确，' +
+      v.review +
+      ' 条转复核，' +
+      v.wrong +
+      ' 条错误。这是探索性复算，未计入主分数。';
+    el('data').textContent =
+      '主测 ' +
+      m.requests +
+      ' 次测试中，有 ' +
+      m.missingContent +
+      ' 个响应缺少文本，' +
+      m.transportFailures +
+      ' 个请求失败。有效 Harness 计划中 ' +
+      s.verified +
+      ' 份通过图集和源像素回读，其中 ' +
+      s.stillHasFindings +
+      ' 份仍有未处理的问题。局部指令执行正确和整个项目可发布是两件事。';
+
+    function populate() {
+      const set = store[el('set').value];
+      el('round').replaceChildren();
+      el('case').replaceChildren();
+      for (let i = 1; i <= set.stats.rounds; i++) option('round', i, '第 ' + i + ' 轮');
+      for (const [i, t] of set.cases.entries())
+        option('case', i, String(i + 1).padStart(2, '0') + '　' + t.request);
+      if (el('set').value === 'main') {
+        el('case').value = String(set.cases.findIndex((t) => t.id === 'actions-5'));
+        el('round').value = '2';
+      }
+      render();
+    }
+    function render() {
+      const set = store[el('set').value],
+        t = set.cases[+el('case').value],
+        box = el('comparisons');
+      box.replaceChildren();
+      el('query').textContent = t.request;
+      el('details').textContent = '帧号从 1 开始。每个动作独立编号。';
+      for (const [key, name] of Object.entries(names)) {
+        const r = set.rows.find(
+          (x) => x.variant === key && x.round === +el('round').value && x.id === t.id
+        );
+        if (!r) continue;
+        const panel = add(box, 'div', undefined, 'panel');
+        const head = add(panel, 'div', undefined, 'row');
+        add(head, 'h3', name);
+        add(
+          head,
+          'small',
+          r.error ? '输出无效' : r.exact ? '完全正确' : '有偏差',
+          r.exact ? 'accent' : 'bad'
+        );
+        add(
+          panel,
+          'p',
+          '选中 ' + r.selected.length + '　多选 ' + r.extra.length + '　漏选 ' + r.miss.length,
+          'small'
+        );
+        for (const [i, n] of t.lengths.entries()) {
+          const action = ['Walk', 'Run', 'Dash'][i];
+          add(panel, 'div', action, 'line');
+          const chips = add(panel, 'div', undefined, 'frames');
+          for (let j = 1; j <= n; j++) {
+            const id = i + 1 + '.' + j,
+              f = t.truth.find((o) => o.key === id),
+              hit = r.selected.includes(id);
+            const c = hit ? (f.edit ? 'ok' : 'extra') : f.edit ? 'miss' : f.safe ? 'skip' : 'locked';
+            const btn = add(chips, 'button', j, c);
+            const reason = {
+              blank: '透明空帧',
+              manual: '手动锚点',
+              edge: '贴边风险',
+              dust: '孤立杂点',
+              unknown: '待确认',
+              air: '腾空',
+              normal: '接地',
+            }[f.kind];
+            const detail =
+              name +
+              ' · ' +
+              action +
+              ' ' +
+              j +
+              ' · ' +
+              reason +
+              (f.kind === 'normal' ? ' · 偏差 ' + (104 - f.target) + ' px' : '') +
+              ' · 应' +
+              (f.edit ? '修改' : '保留') +
+              ' · ' +
+              (r.error ? '格式失败' : hit ? '已选' : '未选');
+            btn.title = detail;
+            btn.setAttribute('aria-label', detail);
+            btn.onclick = () => {
+              el('details').textContent = detail;
+            };
+          }
+        }
+      }
+    }
+    el('set').onchange = populate;
+    el('round').onchange = render;
+    el('case').onchange = render;
+    el('next').onclick = () => {
+      const s = el('case');
+      s.selectedIndex = (s.selectedIndex + 1) % s.length;
+      render();
+    };
+    populate();
+  </script>
+</html>

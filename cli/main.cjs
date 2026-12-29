@@ -10,6 +10,8 @@ const help = `SpriteProof ${version}  |  Offline sprite checks for humans and ag
 
 spriteproof inspect SOURCE [--config FILE | --grid COLSxROWS] [--out FILE.spriteproof.json]
 spriteproof align SOURCE --ground [--config FILE | --grid COLSxROWS] [--out FILE.spriteproof.json]
+spriteproof plan SOURCE --request TEXT [--strategy hybrid|local|small|model] [--consensus] [--config FILE | --grid COLSxROWS] [--out PLAN.json]
+spriteproof apply SOURCE --plan PLAN.json [--config FILE | --grid COLSxROWS] --out NEW.spriteproof.json
 spriteproof compare OLD NEW [--grid COLSxROWS] [--accept-art]
 spriteproof reimport PROJECT NEW --action NAME --accept-art --out FILE.spriteproof.json
 spriteproof export SOURCE [--out DIR] [--engine godot] [--config FILE | --grid COLSxROWS]
@@ -18,6 +20,12 @@ spriteproof verify [EXPORT_DIR] [--against SOURCE] [--engine godot] [--godot EXE
 SOURCE: PNG, PNG directory, action subdirectories, *.spriteproof.json, config JSON or @demo.
 Annotations: use SpriteProofConfig/1 (see examples/ember.json) or a saved editor project.
 --ground adjusts confirmed, non-manual ground contacts only. Unlabeled frames need review.
+Plan tries local rules first. --strategy local forbids inference. --strategy model uses RC1.
+--strategy small accepts local rules or a single-clip direction choice. Otherwise review.
+Fallback requires SPRITEPROOF_BASE_URL (loopback) and SPRITEPROOF_MODEL.
+Hybrid/model send request, action names and counts. Small masks the matched name.
+Review the preview before offline apply.
+--consensus requires the same frame set in at least two of three replies.
 --accept-art acknowledges redrawn pixels after visual review. Geometry checks stay active.
 --out / -o always creates a new path. Defaults: <input>.aligned.spriteproof.json or <input>.export.
 --json prints a single SpriteProofReport/1 object on stdout, including on failure.
@@ -25,15 +33,29 @@ Exit 0 pass, 1 findings or review, 2 usage/input/output/tool error. --help, --ve
 const specs = {
   inspect: ['config', 'grid', 'out'],
   align: ['config', 'grid', 'out', 'ground'],
+  plan: ['config', 'grid', 'request', 'strategy', 'consensus', 'out'],
+  apply: ['config', 'grid', 'plan', 'out'],
   compare: ['grid', 'accept-art'],
   reimport: ['action', 'accept-art', 'out'],
   export: ['out', 'engine', 'grid', 'config'],
   verify: ['engine', 'godot', 'against'],
 };
-const strings = ['grid', 'config', 'out', 'action', 'engine', 'godot', 'against'];
+const strings = [
+  'strategy',
+  'plan',
+  'request',
+  'grid',
+  'config',
+  'out',
+  'action',
+  'engine',
+  'godot',
+  'against',
+];
 const opts = {
   json: { type: 'boolean' },
   ground: { type: 'boolean' },
+  consensus: { type: 'boolean' },
   'accept-art': { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
@@ -93,8 +115,17 @@ function execute(command, args, options) {
       'USAGE',
       'Reimport requires --action NAME, --accept-art and a new --out FILE.spriteproof.json.'
     );
+  if (command === 'plan' && options.out)
+    check(
+      /\.json$/i.test(options.out) && !/\.spriteproof\.json$/i.test(options.out),
+      'OUTPUT',
+      'Use a new plan.json (not a *.spriteproof.json project).'
+    );
   const p = load(src, options);
-  if (command === 'inspect') return inspect(p, command, options.out ? { output: save(p, options.out) } : {});
+  if (command === 'plan') return require('./planner.cjs').preview(p, options);
+  if (command === 'apply') return require('./planner.cjs').apply(p, options);
+  if (command === 'inspect')
+    return inspect(p, command, options.out ? { output: save(p, options.out) } : {});
   if (command === 'align') {
     const { project, changes } = align(p);
     const output = save(project, options.out || defaultStem(src) + '.aligned.spriteproof.json');
@@ -116,7 +147,7 @@ function execute(command, args, options) {
   const output = publish(p, options.out || defaultStem(src) + '.export', engine);
   return inspect(p, command, { output, engine });
 }
-function main(argv) {
+async function main(argv) {
   let report,
     command = Object.hasOwn(specs, argv[0]) ? argv[0] : null;
   let machine = argv.includes('--json');
@@ -137,7 +168,7 @@ function main(argv) {
     command = positionals.shift();
     if (values.version) report = response('version', 'pass', {});
     else if (values.help || !argv.length) report = response('help', 'pass', { help });
-    else report = execute(command, positionals, values);
+    else report = await execute(command, positionals, values);
   } catch (e) {
     const code = e.code?.startsWith('ERR_PARSE_ARGS')
       ? 'USAGE'
