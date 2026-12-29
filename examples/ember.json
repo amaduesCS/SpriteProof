@@ -1,0 +1,32 @@
+{
+  "format": "SpriteProofConfig/1",
+  "name": "Ember",
+  "fps": 8,
+  "base": { "x": 48, "y": 98 },
+  "actions": [
+    {
+      "name": "Idle",
+      "path": "Idle",
+      "frames": [
+        { "id": "idle_01.png", "state": "ground" },
+        { "id": "idle_02.png", "state": "ground", "anchor": { "x": 49, "y": 98 } },
+        { "id": "idle_03.png", "state": "ground" },
+        { "id": "idle_04.png", "state": "ground" }
+      ]
+    },
+    {
+      "name": "Walk",
+      "path": "Walk",
+      "frames": [
+        { "id": "walk_01.png", "state": "ground" },
+        { "id": "walk_02.png", "state": "ground" },
+        { "id": "walk_03.png", "state": "ground" },
+        { "id": "walk_04.png", "state": "air", "anchor": { "x": 48, "y": 86 } },
+        { "id": "walk_05.png", "state": "ground" },
+        { "id": "walk_06.png", "state": "ground" },
+        { "id": "walk_07.png", "state": "ground" },
+        { "id": "walk_08.png", "state": "ground" }
+      ]
+    }
+  ]
+}

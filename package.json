@@ -1,0 +1,38 @@
+{
+  "name": "spriteproof",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Offline sprite contact checks, safe alignment and Godot 4 verification for artists and agents.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/core.test.cjs tests/cli.test.cjs && node tools/embed-godot.cjs --check && node tools/demo-report.cjs --check",
+    "test:browser": "node tests/browser.cjs",
+    "examples": "node tools/examples.cjs",
+    "embed": "node tools/embed-godot.cjs",
+    "spriteproof": "node bin/spriteproof",
+    "demo:report": "node tools/demo-report.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.0"
+  },
+  "bin": {
+    "spriteproof": "bin/spriteproof"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "cli",
+    "vendor/pngjs",
+    "src/core.js",
+    "godot/*.gd",
+    "godot/*.tscn",
+    "godot/project.godot",
+    "examples",
+    "skills/spriteproof",
+    "README.en.md",
+    "docs/inspect-demo.json",
+    "docs/inspect-demo.md"
+  ]
+}

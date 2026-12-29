@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SpriteProof</title>
+  <link rel="icon" href="src/mark.svg">
+  <link rel="stylesheet" href="src/editor.css">
+  <script defer src="src/core.js"></script>
+  <script defer src="src/art.js"></script>
+  <script defer src="src/godot-files.js"></script>
+  <script defer src="src/files.js"></script>
+  <script defer src="src/ui.js"></script>
+  <script defer src="src/stage.js"></script>
+  <script defer src="src/editor.js"></script>
+  <script defer src="src/dialogs.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img alt="" src="src/mark.svg">SpriteProof</div>
+  <div class="divider"></div>
+  <div class="popup-parent">
+    <button id="projectBtn" class="quiet"><span id="projectName"></span><span id="sample" data-t="demo"></span><i data-icon="down"></i></button>
+    <div id="projectMenu" class="popover" hidden>
+      <button id="saveAs"><i data-icon="save"></i><span data-t="save"></span></button>
+      <button id="open"><i data-icon="folder"></i><span data-t="open"></span></button>
+      <button id="rename"><i data-icon="edit"></i><span data-t="rename"></span></button>
+      <hr><button id="demo"><i data-icon="restart"></i><span data-t="reload"></span></button>
+    </div>
+  </div>
+  <div class="grow"></div>
+  <div class="history">
+    <button id="undo" class="icon" data-hint="undo"><i data-icon="undo"></i></button>
+    <button id="redo" class="icon" data-hint="redo"><i data-icon="redo"></i></button>
+    <button id="save" class="icon" data-hint="save"><i data-icon="save"></i></button>
+  </div>
+  <button id="language" class="quiet"><i data-icon="globe"></i><span>EN</span></button>
+  <div class="divider"></div>
+  <button id="import" class="outline" data-hint="import"><i data-icon="upload"></i><span data-t="import"></span></button>
+  <button id="export" class="primary" data-hint="export"><i data-icon="download"></i><span data-t="export"></span><i data-icon="down"></i></button>
+</header>
+<main>
+  <section class="workspace">
+    <div class="toolbar">
+      <div class="segmented" id="clips"></div>
+      <div class="grow"></div>
+      <div class="toolbar-tools">
+        <button class="icon" data-hint="guide" id="guide" aria-pressed="true"><i data-icon="guide"></i></button>
+        <button class="icon" data-hint="checker" id="checker" aria-pressed="false"><i data-icon="checker"></i></button>
+        <div class="divider"></div>
+        <button class="icon" data-hint="less" id="less"><i data-icon="minus"></i></button>
+        <button class="quiet" data-hint="fit" id="fit"></button>
+        <button class="icon" data-hint="more" id="more"><i data-icon="plus"></i></button>
+        <div class="divider"></div>
+        <button class="icon" data-hint="expand" id="expand"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+    <div id="stages">
+      <div class="viewport before">
+        <canvas id="raw" data-hint="before"></canvas>
+        <div class="viewport-tag"><b></b><span data-t="before"></span></div>
+        <div class="readout"></div>
+      </div>
+      <div class="viewport after">
+        <canvas id="fixed" data-hint="drag"></canvas>
+        <div class="viewport-tag"><b></b><span data-t="after"></span></div>
+        <div class="readout"></div>
+      </div>
+    </div>
+    <div class="transport">
+      <div class="title"><i data-icon="film"></i><span data-t="timeline"></span><span class="num" id="counter"></span></div>
+      <div class="playback">
+        <button id="prev" class="icon" data-hint="prev"><i data-icon="prev"></i></button>
+        <button id="play" data-hint="play"></button>
+        <button id="next" class="icon" data-hint="next"><i data-icon="next"></i></button>
+      </div>
+      <div class="rate">
+        <button class="icon" id="loop" data-hint="loop" aria-pressed="true"><i data-icon="loop"></i></button>
+        <label><select id="fps" aria-label="FPS"></select><i data-icon="down"></i></label>
+      </div>
+    </div>
+    <div id="timeline"></div>
+  </section>
+
+  <aside>
+    <div class="inspector">
+      <div class="section-heading"><h2><i data-icon="sliders"></i><span data-t="props"></span></h2><span id="frameBadge" class="num"></span></div>
+      <div class="filename"><i data-icon="file"></i><strong id="filename"></strong><small id="dimensions"></small></div>
+      <div class="section-heading"><h3 data-t="contact"></h3><button class="icon help" id="help"><i data-icon="help"></i></button></div>
+      <div id="contact" class="segmented">
+        <button data-state="ground"><i data-icon="ground"></i><span data-t="ground"></span></button>
+        <button data-state="air"><i data-icon="wind"></i><span data-t="air"></span></button>
+        <button data-state="review"><i data-icon="question"></i><span data-t="review"></span></button>
+      </div>
+      <div class="section-heading anchor-heading"><h3><span data-t="anchor"></span> <small>px</small></h3>
+        <button id="reset" class="quiet"><i data-icon="restart"></i><span data-t="reset"></span></button>
+      </div>
+      <div id="axes"></div>
+      <div class="snap-actions">
+        <button class="soft" id="snap"><i data-icon="align"></i><span data-t="snap"></span></button>
+        <button class="outline" id="batch"><i data-icon="layers"></i><span data-t="batch"></span></button>
+      </div>
+    </div>
+    <section class="checks">
+      <div class="section-heading"><h2><i data-icon="activity"></i><span data-t="checks"></span></h2>
+        <span id="status" class="badge"></span>
+      </div>
+      <div class="measure">
+        <div><small data-t="was"></small><strong id="was"></strong></div>
+        <i data-icon="arrow"></i>
+        <div><small data-t="now"></small><strong id="now"></strong></div>
+      </div>
+      <div class="detail"><span><i data-icon="crop"></i><span data-t="crop"></span></span><span id="crop"></span></div>
+      <div class="detail"><span><i data-icon="box"></i><span data-t="bounds"></span></span><span id="bounds" class="num"></span></div>
+      <div id="warning" hidden></div>
+      <button class="outline" id="report"><i data-icon="list"></i><span data-t="report"></span><span id="total"></span><i data-icon="right"></i></button>
+    </section>
+  </aside>
+</main>
+<footer>
+  <span id="local"><b></b><span data-t="local"></span></span><div class="divider"></div>
+  <span id="summary"></span><span class="grow"></span>
+  <span class="shortcuts"><kbd>Space</kbd> <span data-t="toggle"></span><kbd>←</kbd><kbd>→</kbd> <span data-t="step"></span><kbd>Shift</kbd> + <span data-t="arrows"></span> <span data-t="nudge"></span></span>
+  <button class="quiet" id="keys"><i data-icon="keyboard"></i><span data-t="keys"></span></button>
+</footer>
+<input type="file" id="openFile" accept=".json,.spriteproof" hidden>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modal-head"><h2 id="modalTitle"></h2><button id="close" class="icon" data-hint="close"><i data-icon="close"></i></button></div>
+  <div id="modalBody"></div>
+  <div id="modalError" role="alert" hidden></div>
+  <div id="modalActions"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>请启用 JavaScript 以使用 SpriteProof。 Enable JavaScript to run SpriteProof.</noscript>
+</body>
+</html>

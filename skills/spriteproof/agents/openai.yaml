@@ -1,0 +1,4 @@
+interface:
+  display_name: "SpriteProof"
+  short_description: "Check sprite contacts and preserve anchors on reimport"
+  default_prompt: "Use $spriteproof to inspect my side-view sprites and report which frames can safely be aligned."

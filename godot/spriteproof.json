@@ -1,0 +1,421 @@
+{
+  "format": "SpriteProofAtlas/1",
+  "image": "atlas.png",
+  "name": "Ember",
+  "fps": 8,
+  "base": {
+    "x": 48,
+    "y": 98
+  },
+  "pivot": {
+    "x": 50,
+    "y": 100
+  },
+  "atlas": {
+    "width": 400,
+    "height": 324,
+    "cols": 4
+  },
+  "actions": [
+    {
+      "name": "Idle",
+      "source": {
+        "type": "sequence"
+      },
+      "frames": [
+        {
+          "id": "idle_01.png",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 104
+          },
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "offset": {
+            "x": 2,
+            "y": 2
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 22,
+            "right": 82,
+            "bottom": 98
+          },
+          "beforeGap": 0,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "idle_02.png",
+          "rect": {
+            "x": 100,
+            "y": 0,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 104
+          },
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "offset": {
+            "x": 2,
+            "y": 2
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 23,
+            "right": 82,
+            "bottom": 98
+          },
+          "beforeGap": 0,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "idle_03.png",
+          "rect": {
+            "x": 200,
+            "y": 0,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 104
+          },
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "offset": {
+            "x": 2,
+            "y": 2
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 23,
+            "right": 82,
+            "bottom": 98
+          },
+          "beforeGap": 0,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "idle_04.png",
+          "rect": {
+            "x": 300,
+            "y": 0,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 104
+          },
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "offset": {
+            "x": 2,
+            "y": 2
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 22,
+            "right": 82,
+            "bottom": 98
+          },
+          "beforeGap": 0,
+          "gap": 0,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "name": "Walk",
+      "source": {
+        "type": "sequence"
+      },
+      "frames": [
+        {
+          "id": "walk_01.png",
+          "rect": {
+            "x": 0,
+            "y": 108,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 11,
+            "right": 85,
+            "bottom": 86
+          },
+          "beforeGap": 12,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "walk_02.png",
+          "rect": {
+            "x": 100,
+            "y": 108,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 12,
+            "right": 85,
+            "bottom": 86
+          },
+          "beforeGap": 12,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "walk_03.png",
+          "rect": {
+            "x": 200,
+            "y": 108,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 10,
+            "right": 85,
+            "bottom": 86
+          },
+          "beforeGap": 12,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "walk_04.png",
+          "rect": {
+            "x": 300,
+            "y": 108,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "air",
+          "manual": true,
+          "bounds": {
+            "left": 3,
+            "top": 4,
+            "right": 85,
+            "bottom": 81
+          },
+          "beforeGap": 17,
+          "gap": 5,
+          "issues": []
+        },
+        {
+          "id": "walk_05.png",
+          "rect": {
+            "x": 0,
+            "y": 216,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 11,
+            "right": 85,
+            "bottom": 86
+          },
+          "beforeGap": 12,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "walk_06.png",
+          "rect": {
+            "x": 100,
+            "y": 216,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 12,
+            "right": 85,
+            "bottom": 86
+          },
+          "beforeGap": 12,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "walk_07.png",
+          "rect": {
+            "x": 200,
+            "y": 216,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 10,
+            "right": 85,
+            "bottom": 86
+          },
+          "beforeGap": 12,
+          "gap": 0,
+          "issues": []
+        },
+        {
+          "id": "walk_08.png",
+          "rect": {
+            "x": 300,
+            "y": 216,
+            "w": 100,
+            "h": 108
+          },
+          "size": {
+            "w": 96,
+            "h": 92
+          },
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "offset": {
+            "x": 2,
+            "y": 14
+          },
+          "contact": "ground",
+          "manual": false,
+          "bounds": {
+            "left": 3,
+            "top": 9,
+            "right": 85,
+            "bottom": 86
+          },
+          "beforeGap": 12,
+          "gap": 0,
+          "issues": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "format": "SpriteProofReport/1",
+  "version": "0.2.0",
+  "command": "inspect",
+  "status": "fail",
+  "exitCode": 1,
+  "name": "Ember",
+  "fps": 8,
+  "base": {
+    "x": 48,
+    "y": 98
+  },
+  "summary": {
+    "actions": 2,
+    "frames": 12,
+    "findings": 7,
+    "errors": 7,
+    "warnings": 0,
+    "flaggedFrames": 7,
+    "autoFixable": 7,
+    "review": 0,
+    "air": 1,
+    "manual": 2
+  },
+  "actions": [
+    {
+      "name": "Idle",
+      "source": {
+        "type": "sequence"
+      },
+      "frames": [
+        {
+          "index": 0,
+          "id": "idle_01.png",
+          "width": 96,
+          "height": 104,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 22,
+            "right": 82,
+            "bottom": 98
+          },
+          "edges": [],
+          "beforeGap": 0,
+          "gap": 0,
+          "canAutoFix": false,
+          "protectedBy": null,
+          "issues": []
+        },
+        {
+          "index": 1,
+          "id": "idle_02.png",
+          "width": 96,
+          "height": 104,
+          "state": "ground",
+          "manual": true,
+          "anchor": {
+            "x": 49,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 23,
+            "right": 82,
+            "bottom": 98
+          },
+          "edges": [],
+          "beforeGap": 0,
+          "gap": 0,
+          "canAutoFix": false,
+          "protectedBy": "manual",
+          "issues": []
+        },
+        {
+          "index": 2,
+          "id": "idle_03.png",
+          "width": 96,
+          "height": 104,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 23,
+            "right": 82,
+            "bottom": 98
+          },
+          "edges": [],
+          "beforeGap": 0,
+          "gap": 0,
+          "canAutoFix": false,
+          "protectedBy": null,
+          "issues": []
+        },
+        {
+          "index": 3,
+          "id": "idle_04.png",
+          "width": 96,
+          "height": 104,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 22,
+            "right": 82,
+            "bottom": 98
+          },
+          "edges": [],
+          "beforeGap": 0,
+          "gap": 0,
+          "canAutoFix": false,
+          "protectedBy": null,
+          "issues": []
+        }
+      ]
+    },
+    {
+      "name": "Walk",
+      "source": {
+        "type": "sequence"
+      },
+      "frames": [
+        {
+          "index": 0,
+          "id": "walk_01.png",
+          "width": 96,
+          "height": 92,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 11,
+            "right": 85,
+            "bottom": 86
+          },
+          "edges": [],
+          "beforeGap": 12,
+          "gap": 12,
+          "canAutoFix": true,
+          "protectedBy": null,
+          "issues": [
+            {
+              "code": "offset",
+              "severity": "error",
+              "canAutoFix": true
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "id": "walk_02.png",
+          "width": 96,
+          "height": 92,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 12,
+            "right": 85,
+            "bottom": 86
+          },
+          "edges": [],
+          "beforeGap": 12,
+          "gap": 12,
+          "canAutoFix": true,
+          "protectedBy": null,
+          "issues": [
+            {
+              "code": "offset",
+              "severity": "error",
+              "canAutoFix": true
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "id": "walk_03.png",
+          "width": 96,
+          "height": 92,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 10,
+            "right": 85,
+            "bottom": 86
+          },
+          "edges": [],
+          "beforeGap": 12,
+          "gap": 12,
+          "canAutoFix": true,
+          "protectedBy": null,
+          "issues": [
+            {
+              "code": "offset",
+              "severity": "error",
+              "canAutoFix": true
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "id": "walk_04.png",
+          "width": 96,
+          "height": 92,
+          "state": "air",
+          "manual": true,
+          "anchor": {
+            "x": 48,
+            "y": 86
+          },
+          "bounds": {
+            "left": 3,
+            "top": 4,
+            "right": 85,
+            "bottom": 81
+          },
+          "edges": [],
+          "beforeGap": 17,
+          "gap": 5,
+          "canAutoFix": false,
+          "protectedBy": "air",
+          "issues": []
+        },
+        {
+          "index": 4,
+          "id": "walk_05.png",
+          "width": 96,
+          "height": 92,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 11,
+            "right": 85,
+            "bottom": 86
+          },
+          "edges": [],
+          "beforeGap": 12,
+          "gap": 12,
+          "canAutoFix": true,
+          "protectedBy": null,
+          "issues": [
+            {
+              "code": "offset",
+              "severity": "error",
+              "canAutoFix": true
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "id": "walk_06.png",
+          "width": 96,
+          "height": 92,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 12,
+            "right": 85,
+            "bottom": 86
+          },
+          "edges": [],
+          "beforeGap": 12,
+          "gap": 12,
+          "canAutoFix": true,
+          "protectedBy": null,
+          "issues": [
+            {
+              "code": "offset",
+              "severity": "error",
+              "canAutoFix": true
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "id": "walk_07.png",
+          "width": 96,
+          "height": 92,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 10,
+            "right": 85,
+            "bottom": 86
+          },
+          "edges": [],
+          "beforeGap": 12,
+          "gap": 12,
+          "canAutoFix": true,
+          "protectedBy": null,
+          "issues": [
+            {
+              "code": "offset",
+              "severity": "error",
+              "canAutoFix": true
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "id": "walk_08.png",
+          "width": 96,
+          "height": 92,
+          "state": "ground",
+          "manual": false,
+          "anchor": {
+            "x": 48,
+            "y": 98
+          },
+          "bounds": {
+            "left": 3,
+            "top": 9,
+            "right": 85,
+            "bottom": 86
+          },
+          "edges": [],
+          "beforeGap": 12,
+          "gap": 12,
+          "canAutoFix": true,
+          "protectedBy": null,
+          "issues": [
+            {
+              "code": "offset",
+              "severity": "error",
+              "canAutoFix": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextSteps": [
+    "If authorized, run align with --ground and a new --out path."
+  ]
+}
